@@ -74,4 +74,4 @@ jobs:
         with:
           context: ./${{ matrix.path }}
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: ghcr.io/${{ github.repository_owner }}/gridpulse-${{ matrix.name }}:${{ github.sha }}
+          tags: ghcr.io/veeraselvan05/gridpulse-${{ matrix.name }}:${{ github.sha }}
