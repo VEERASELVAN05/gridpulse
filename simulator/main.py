@@ -3,7 +3,7 @@ import os
 import random
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from confluent_kafka import Producer
 
@@ -39,7 +39,7 @@ def make_reading(sub: str) -> dict:
     return {
         "reading_id": str(uuid.uuid4()),
         "substation_id": sub,
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "voltage_kv": round(v, 3),
         "current_a": round(i, 2),
         "frequency_hz": round(f, 3),
