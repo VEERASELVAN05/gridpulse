@@ -1,6 +1,5 @@
 import os
 from datetime import datetime
-from typing import Optional
 
 import psycopg2
 from fastapi import FastAPI, Query
@@ -8,14 +7,14 @@ from psycopg2.extras import RealDictCursor
 
 app = FastAPI(title="GridPulse API", version="0.1.0")
 
-DB = dict(
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "5432")),
-    dbname=os.getenv("DB_NAME", "gridpulse"),
-    user=os.getenv("DB_USER", "gridpulse"),
-    password=os.getenv("DB_PASSWORD", "gridpulse"),
-    connect_timeout=5,
-)
+DB = {
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "5432")),
+    "dbname": os.getenv("DB_NAME", "gridpulse"),
+    "user": os.getenv("DB_USER", "gridpulse"),
+    "password": os.getenv("DB_PASSWORD", "gridpulse"),
+    "connect_timeout": 5,
+}
 
 
 def run(sql: str, params: tuple = ()):
@@ -40,7 +39,7 @@ def substations():
 
 
 @app.get("/readings/latest")
-def latest(substation_id: Optional[str] = None):
+def latest(substation_id: str | None = None):
     sql = "SELECT DISTINCT ON (substation_id) * FROM readings"
     params: tuple = ()
     if substation_id:
@@ -52,9 +51,9 @@ def latest(substation_id: Optional[str] = None):
 
 @app.get("/readings")
 def readings(
-    substation_id: Optional[str] = None,
-    from_: Optional[datetime] = Query(None, alias="from"),
-    to: Optional[datetime] = None,
+    substation_id: str | None = None,
+    from_: datetime | None = Query(None, alias="from"), # noqa: B008
+    to: datetime | None = None,
     limit: int = Query(100, ge=1, le=1000),
 ):
     conds, params = [], []
@@ -70,7 +69,7 @@ def readings(
 
 
 @app.get("/alerts")
-def alerts(status: Optional[str] = "active", limit: int = Query(100, ge=1, le=1000)):
+def alerts(status: str | None = "active", limit: int = Query(100, ge=1, le=1000)):
     if status and status.lower() != "all":
         return run("SELECT * FROM alerts WHERE status = %s ORDER BY ts DESC LIMIT %s",
                    (status.upper(), limit))
