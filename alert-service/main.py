@@ -4,6 +4,7 @@ import time
 
 import psycopg2
 from confluent_kafka import Consumer, Producer
+
 from rules import evaluate
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
