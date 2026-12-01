@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert
+  namespace: gridpulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: alert }
+  template:
+    metadata:
+      labels: { app: alert }
+    spec:
+      containers:
+        - name: alert
+          image: gridpulse/alert:dev
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: gridpulse-config }
+            - secretRef: { name: gridpulse-secret }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
