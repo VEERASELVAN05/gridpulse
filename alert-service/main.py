@@ -8,14 +8,14 @@ from confluent_kafka import Consumer, Producer
 from rules import evaluate
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
-DB = dict(
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "5432")),
-    dbname=os.getenv("DB_NAME", "gridpulse"),
-    user=os.getenv("DB_USER", "gridpulse"),
-    password=os.getenv("DB_PASSWORD", "gridpulse"),
-    connect_timeout=5,
-)
+DB = {
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "5432")),
+    "dbname": os.getenv("DB_NAME", "gridpulse"),
+    "user": os.getenv("DB_USER", "gridpulse"),
+    "password": os.getenv("DB_PASSWORD", "gridpulse"),
+    "connect_timeout": 5,
+}
 
 INSERT_SQL = """
 INSERT INTO alerts (reading_id, substation_id, alert_type, value, threshold, ts)
@@ -85,8 +85,8 @@ def main():
                     try:
                         if conn:
                             conn.close()
-                    except Exception:
-                        pass
+                    except psycopg2.Error as exc:
+                        print(f"Database connection cleanup failed: {exc}")
                     time.sleep(2)
 
             for a in alerts:
